@@ -108,7 +108,7 @@ Ao clicar num aluno na lista, a área principal mostra a ficha dele. Breadcrumb:
 ### Ações
 
 - **Editar** — modal ou inline para alterar: nome, email, tipo/turma, drive_folder_id
-- **Desativar aluno** — remove acesso à app sem apagar dados. Aluno desativado aparece em cinzento na lista com badge "Desativado"
+- **Desativar aluno** — desativa o utilizador no Supabase Auth (ban user) + flag `active: false` na tabela `profiles`. Aluno desativado aparece em cinzento na lista com badge "Desativado". Reativar faz o inverso.
 
 ---
 
@@ -134,7 +134,7 @@ Acessível via botão "+ Novo Aluno" na lista ou item da sidebar.
 
 ### Gestão de turmas
 
-Para a v1, as turmas são criadas implicitamente — ao adicionar o primeiro aluno com tipo "Turma 1", a turma passa a existir como agrupamento. Sem CRUD de turmas separado.
+Para a v1, as turmas são criadas implicitamente. O dropdown de tipo mostra: "Mentoria Individual" + lista de turmas existentes (valores distintos de `profiles.group_name` onde `type = 'grupo'`) + opção "Nova turma..." que permite escrever o nome (ex: "Turma 1"). Sem CRUD de turmas separado.
 
 ---
 
@@ -142,7 +142,7 @@ Para a v1, as turmas são criadas implicitamente — ao adicionar o primeiro alu
 
 ### Dados recolhidos
 
-- **Login events** — timestamp de cada login (Supabase Auth events)
+- **Login events** — registados client-side após sign-in bem-sucedido (insert na tabela `login_events`), pois o Supabase Auth não guarda histórico de logins por defeito
 - **Page views** — módulo visitado + timestamp (tabela `activity_log` no Supabase)
 
 ### Dados calculados
