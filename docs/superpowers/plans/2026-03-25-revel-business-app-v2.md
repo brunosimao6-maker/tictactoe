@@ -29,7 +29,8 @@
 | `components/modules/TabBar.tsx` | Tab bar component for subfolder navigation |
 | `components/modules/DocViewer.tsx` | Iframe document viewer with breadcrumb + "Open in Drive" button (client component) |
 | `components/modules/EmptyState.tsx` | "No documents in this section" message |
-| `components/layout/BottomTabs.tsx` | Mobile bottom tab navigation (client component) |
+| `components/layout/BottomTabs.tsx` | Mobile bottom tab navigation with "Mais" popover (client component) |
+| `lib/supabase/admin.ts` | Supabase admin client using service role key (for user management) |
 | `components/layout/AdminSidebar.tsx` | Admin-specific sidebar navigation |
 | `components/admin/StatsBar.tsx` | Compact stats bar (total, active, avg logins) |
 | `components/admin/StudentList.tsx` | Grouped student list with mini activity charts |
@@ -1237,19 +1238,27 @@ git commit -m "feat: rewrite student dashboard v3 with greeting and quick access
 // components/layout/BottomTabs.tsx
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const TABS = [
+const MAIN_TABS = [
   { label: "Home", icon: "⊞", href: "/aluno" },
   { label: "Vendas", icon: "💰", href: "/aluno/modulo/vendas" },
   { label: "Instagram", icon: "📸", href: "/aluno/modulo/instagram" },
   { label: "Processos", icon: "⚙️", href: "/aluno/modulo/processos" },
-  { label: "Mais", icon: "⋯", href: "#more" },
+];
+
+const MORE_ITEMS = [
+  { label: "Atração", icon: "🧲", href: "/aluno/modulo/atracao" },
+  { label: "Retenção", icon: "🔄", href: "/aluno/modulo/retencao" },
+  { label: "Exercícios", icon: "✏️", href: "/aluno/modulo/exercicios" },
+  { label: "AI", icon: "🤖", href: "/aluno/modulo/ai" },
 ];
 
 export function BottomTabs() {
   const pathname = usePathname();
+  const [moreOpen, setMoreOpen] = useState(false);
 
   // Hide on doc viewer pages (maximize reading area)
   if (pathname.includes("/doc")) return null;
@@ -1257,30 +1266,74 @@ export function BottomTabs() {
   // Don't show for admin routes
   if (pathname.startsWith("/admin")) return null;
 
-  return (
-    <nav className="fixed bottom-0 left-0 right-0 flex border-t border-[var(--color-border)] bg-[var(--color-bg-sidebar)] py-2 pb-3 md:hidden z-50">
-      {TABS.map((tab) => {
-        const isActive =
-          tab.href === "/aluno"
-            ? pathname === "/aluno"
-            : pathname.startsWith(tab.href);
+  const isMoreActive = MORE_ITEMS.some((item) => pathname.startsWith(item.href));
 
-        return (
-          <Link
-            key={tab.href}
-            href={tab.href}
-            className={`flex-1 flex flex-col items-center gap-0.5 text-[9px] ${
-              isActive
-                ? "text-[var(--color-red)]"
-                : "text-[var(--color-text-muted)]"
-            }`}
-          >
-            <span className="text-base">{tab.icon}</span>
-            {tab.label}
-          </Link>
-        );
-      })}
-    </nav>
+  return (
+    <>
+      {/* "Mais" popover — bottom sheet style */}
+      {moreOpen && (
+        <>
+          <div
+            className="fixed inset-0 bg-black/40 z-40 md:hidden"
+            onClick={() => setMoreOpen(false)}
+          />
+          <div className="fixed bottom-16 left-0 right-0 bg-[var(--color-bg-sidebar)] border-t border-[var(--color-border)] rounded-t-xl px-4 py-3 z-50 md:hidden">
+            <div className="grid grid-cols-4 gap-2">
+              {MORE_ITEMS.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMoreOpen(false)}
+                  className={`flex flex-col items-center gap-1 py-2 rounded-lg text-[10px] ${
+                    pathname.startsWith(item.href)
+                      ? "text-[var(--color-red)] bg-[var(--color-red-bg)]"
+                      : "text-[var(--color-text-secondary)]"
+                  }`}
+                >
+                  <span className="text-lg">{item.icon}</span>
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+
+      <nav className="fixed bottom-0 left-0 right-0 flex border-t border-[var(--color-border)] bg-[var(--color-bg-sidebar)] py-2 pb-3 md:hidden z-50">
+        {MAIN_TABS.map((tab) => {
+          const isActive =
+            tab.href === "/aluno"
+              ? pathname === "/aluno"
+              : pathname.startsWith(tab.href);
+
+          return (
+            <Link
+              key={tab.href}
+              href={tab.href}
+              className={`flex-1 flex flex-col items-center gap-0.5 text-[9px] ${
+                isActive
+                  ? "text-[var(--color-red)]"
+                  : "text-[var(--color-text-muted)]"
+              }`}
+            >
+              <span className="text-base">{tab.icon}</span>
+              {tab.label}
+            </Link>
+          );
+        })}
+        <button
+          onClick={() => setMoreOpen(!moreOpen)}
+          className={`flex-1 flex flex-col items-center gap-0.5 text-[9px] ${
+            isMoreActive || moreOpen
+              ? "text-[var(--color-red)]"
+              : "text-[var(--color-text-muted)]"
+          }`}
+        >
+          <span className="text-base">⋯</span>
+          Mais
+        </button>
+      </nav>
+    </>
   );
 }
 ```
@@ -1702,6 +1755,25 @@ git commit -m "feat: add activity chart and rewrite student detail page"
 - Create: `revel-business/components/admin/NewStudentForm.tsx`
 - Create: `revel-business/app/actions/students.ts`
 
+- [ ] **Step 0: Create Supabase admin client helper**
+
+The admin API (createUser, inviteUserByEmail, updateUserById) requires the service role key, not the user session. Create a separate admin client:
+
+```typescript
+// lib/supabase/admin.ts
+import { createClient } from "@supabase/supabase-js";
+
+export function createAdminClient() {
+  return createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    { auth: { autoRefreshToken: false, persistSession: false } }
+  );
+}
+```
+
+Add `SUPABASE_SERVICE_ROLE_KEY` to `.env.local` (get from Supabase dashboard → Settings → API).
+
 - [ ] **Step 1: Create server actions for student CRUD**
 
 ```typescript
@@ -1709,6 +1781,7 @@ git commit -m "feat: add activity chart and rewrite student detail page"
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 
 async function requireAdmin() {
@@ -1727,7 +1800,8 @@ async function requireAdmin() {
 }
 
 export async function createStudent(formData: FormData) {
-  const supabase = await requireAdmin();
+  await requireAdmin(); // verify caller is admin
+  const adminClient = createAdminClient(); // use service role for user management
 
   const name = formData.get("name") as string;
   const email = formData.get("email") as string;
@@ -1735,8 +1809,8 @@ export async function createStudent(formData: FormData) {
   const groupName = formData.get("groupName") as string | null;
   const driveFolderId = formData.get("driveFolderId") as string;
 
-  // Create auth user via admin API (invite)
-  const { data: authUser, error: authError } = await supabase.auth.admin.createUser({
+  // Create auth user via admin API (requires service role key)
+  const { data: authUser, error: authError } = await adminClient.auth.admin.createUser({
     email,
     email_confirm: false,
     user_metadata: { full_name: name },
@@ -1747,7 +1821,7 @@ export async function createStudent(formData: FormData) {
   }
 
   // Create profile
-  const { error: profileError } = await supabase.from("profiles").upsert({
+  const { error: profileError } = await adminClient.from("profiles").upsert({
     id: authUser.user.id,
     full_name: name,
     role: "aluno",
@@ -1762,7 +1836,7 @@ export async function createStudent(formData: FormData) {
   }
 
   // Send invite email
-  await supabase.auth.admin.inviteUserByEmail(email);
+  await adminClient.auth.admin.inviteUserByEmail(email);
 
   redirect("/admin");
 }
@@ -1787,25 +1861,27 @@ export async function updateStudent(userId: string, formData: FormData) {
 }
 
 export async function deactivateStudent(userId: string) {
-  const supabase = await requireAdmin();
+  await requireAdmin();
+  const adminClient = createAdminClient();
 
-  // Ban user in Supabase Auth
-  await supabase.auth.admin.updateUserById(userId, { ban_duration: "876600h" }); // ~100 years
+  // Ban user in Supabase Auth (requires service role)
+  await adminClient.auth.admin.updateUserById(userId, { ban_duration: "876600h" }); // ~100 years
 
   // Set active = false
-  await supabase.from("profiles").update({ active: false }).eq("id", userId);
+  await adminClient.from("profiles").update({ active: false }).eq("id", userId);
 
   redirect("/admin");
 }
 
 export async function reactivateStudent(userId: string) {
-  const supabase = await requireAdmin();
+  await requireAdmin();
+  const adminClient = createAdminClient();
 
-  // Unban user
-  await supabase.auth.admin.updateUserById(userId, { ban_duration: "none" });
+  // Unban user (requires service role)
+  await adminClient.auth.admin.updateUserById(userId, { ban_duration: "none" });
 
   // Set active = true
-  await supabase.from("profiles").update({ active: true }).eq("id", userId);
+  await adminClient.from("profiles").update({ active: true }).eq("id", userId);
 
   redirect(`/admin/alunos/${userId}`);
 }
