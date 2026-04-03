@@ -1,0 +1,310 @@
+{
+  "name": "Prova Social - Evolução Alunos 2026",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 300],
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Executar"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "queryString": "'1j-DpGRl5yXcgnB8cwLYRAgZNU7qzkddN' in parents and mimeType = 'application/vnd.google-apps.folder'",
+        "returnAll": true,
+        "filter": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [220, 300],
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Listar Pastas Alunos"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-001",
+              "leftValue": "={{ $json.name }}",
+              "rightValue": "Novo Cliente",
+              "operator": { "type": "string", "operation": "notContains" }
+            },
+            {
+              "id": "cond-002",
+              "leftValue": "={{ $json.name }}",
+              "rightValue": "Stand By",
+              "operator": { "type": "string", "operation": "notContains" }
+            },
+            {
+              "id": "cond-003",
+              "leftValue": "={{ $json.name }}",
+              "rightValue": "Bruno Simão",
+              "operator": { "type": "string", "operation": "notContains" }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [440, 300],
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Filtrar Pastas"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Limpar acumulador antes do loop\nconst staticData = $getWorkflowStaticData('global');\nstaticData.students = [];\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [550, 300],
+      "id": "a1b2c3d4-0014-4000-8000-000000000014",
+      "name": "Limpar Dados"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [660, 300],
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "Loop Alunos"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "queryString": "='{{ $json.id }}' in parents and name contains 'Negócio 2026' and mimeType = 'application/vnd.google-apps.spreadsheet'",
+        "filter": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [880, 300],
+      "id": "a1b2c3d4-0005-4000-8000-000000000005",
+      "name": "Procurar Negócio 2026",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cond-sheet-check",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [1100, 300],
+      "id": "a1b2c3d4-0006-4000-8000-000000000006",
+      "name": "Sheet Encontrada?"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://sheets.googleapis.com/v4/spreadsheets/{{ $json.id }}/values/%27Cash%20Flow%202026%27!A1:N4",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1320, 200],
+      "id": "a1b2c3d4-0007-4000-8000-000000000007",
+      "name": "Ler Cashflow",
+      "continueOnFail": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://sheets.googleapis.com/v4/spreadsheets/{{ $('Sheet Encontrada?').item.json.id }}/values/%27Board%202026%27!E:Q",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1540, 200],
+      "id": "a1b2c3d4-0008-4000-8000-000000000008",
+      "name": "Ler Board",
+      "continueOnFail": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const folderName = $('Loop Alunos').item.json.name;\nconst studentName = folderName.replace(/^Revel\\s*[-–—]\\s*/i, '').trim();\n\nconst cashflowResponse = $('Ler Cashflow').item.json;\nconst boardResponse = $('Ler Board').item.json;\n\nconst meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];\n\n// CASHFLOW: linha 4 (index 3), colunas C-N (index 2-13)\nconst cfRows = cashflowResponse.values || [];\nconst revenueRow = cfRows.length >= 4 ? cfRows[3] : [];\nconst revenue = {};\nfor (let i = 0; i < 12; i++) {\n  const value = (revenueRow[i + 2] || '').toString().trim();\n  revenue[meses[i]] = value || '0,00 €';\n}\n\n// BOARD: coluna E (index 0), valores F-Q (index 1-12)\nconst boardRows = (boardResponse.values || []);\nconst clientsData = {};\nfor (const row of boardRows) {\n  const label = (row[0] || '').toString().toLowerCase();\n  if (label.includes('clientes ativ')) {\n    for (let i = 0; i < 12; i++) {\n      clientsData[meses[i]] = (row[i + 1] || '0').toString().trim();\n    }\n    break;\n  }\n}\n\n// ACUMULAR no static data\nconst staticData = $getWorkflowStaticData('global');\nif (!staticData.students) staticData.students = [];\nstaticData.students.push({ studentName, folderName, revenue, clients: clientsData });\n\nreturn [{ json: { studentName, done: true } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1760, 200],
+      "id": "a1b2c3d4-0009-4000-8000-000000000009",
+      "name": "Extrair e Guardar"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Aluno sem doc — ignorar, apenas avançar no loop\nreturn [{ json: { skipped: true } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1320, 480],
+      "id": "a1b2c3d4-0011-4000-8000-000000000011",
+      "name": "Sem Dados"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Ler todos os alunos acumulados\nconst staticData = $getWorkflowStaticData('global');\nconst allStudents = staticData.students || [];\n\n// Limpar para a próxima execução\nstaticData.students = [];\n\nconst hoje = new Date();\nconst dateStr = `${hoje.getDate().toString().padStart(2,'0')}/${(hoje.getMonth()+1).toString().padStart(2,'0')}/${hoje.getFullYear()}`;\n\n// Ordenar por nome\nallStudents.sort((a, b) => (a.studentName || '').localeCompare(b.studentName || ''));\n\nlet html = `<h1>Evolução Alunos Revel Business - Prova Social</h1>`;\nhtml += `<p>Gerado a ${dateStr}</p>`;\nhtml += `<p>Total de alunos: ${allStudents.length}</p><hr>`;\n\nfor (const d of allStudents) {\n  html += `<h2>${d.studentName}</h2>`;\n\n  // Tabela de faturação\n  const revMonths = Object.keys(d.revenue || {});\n  if (revMonths.length > 0) {\n    html += `<h3>Faturação Mensal</h3>`;\n    html += `<table border=\"1\" cellpadding=\"6\" cellspacing=\"0\" style=\"border-collapse:collapse;\">`;\n    html += `<tr style=\"background:#f0f0f0;\">`;\n    for (const m of revMonths) html += `<th>${m}</th>`;\n    html += `</tr><tr>`;\n    for (const m of revMonths) html += `<td style=\"text-align:center;\">${d.revenue[m]}</td>`;\n    html += `</tr></table>`;\n  }\n\n  // Tabela de clientes\n  const cliMonths = Object.keys(d.clients || {});\n  if (cliMonths.length > 0) {\n    html += `<h3>Clientes Ativos</h3>`;\n    html += `<table border=\"1\" cellpadding=\"6\" cellspacing=\"0\" style=\"border-collapse:collapse;\">`;\n    html += `<tr style=\"background:#f0f0f0;\">`;\n    for (const m of cliMonths) html += `<th>${m}</th>`;\n    html += `</tr><tr>`;\n    for (const m of cliMonths) html += `<td style=\"text-align:center;\">${d.clients[m]}</td>`;\n    html += `</tr></table>`;\n  }\n\n  html += `<hr>`;\n}\n\nreturn [{\n  json: {\n    emailHtml: html,\n    emailSubject: `Evolução Alunos Revel - Prova Social - ${dateStr}`\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [880, 0],
+      "id": "a1b2c3d4-0012-4000-8000-000000000012",
+      "name": "Compilar Resumo"
+    },
+    {
+      "parameters": {
+        "sendTo": "brunosimao6@gmail.com",
+        "subject": "={{ $json.emailSubject }}",
+        "message": "={{ $json.emailHtml }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [1100, 0],
+      "id": "a1b2c3d4-0013-4000-8000-000000000013",
+      "name": "Enviar Email"
+    }
+  ],
+  "connections": {
+    "Executar": {
+      "main": [
+        [
+          { "node": "Listar Pastas Alunos", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Listar Pastas Alunos": {
+      "main": [
+        [
+          { "node": "Filtrar Pastas", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Filtrar Pastas": {
+      "main": [
+        [
+          { "node": "Limpar Dados", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Limpar Dados": {
+      "main": [
+        [
+          { "node": "Loop Alunos", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Loop Alunos": {
+      "main": [
+        [
+          { "node": "Compilar Resumo", "type": "main", "index": 0 }
+        ],
+        [
+          { "node": "Procurar Negócio 2026", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Procurar Negócio 2026": {
+      "main": [
+        [
+          { "node": "Sheet Encontrada?", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Sheet Encontrada?": {
+      "main": [
+        [
+          { "node": "Ler Cashflow", "type": "main", "index": 0 }
+        ],
+        [
+          { "node": "Sem Dados", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Ler Cashflow": {
+      "main": [
+        [
+          { "node": "Ler Board", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Ler Board": {
+      "main": [
+        [
+          { "node": "Extrair e Guardar", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Extrair e Guardar": {
+      "main": [
+        [
+          { "node": "Loop Alunos", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Sem Dados": {
+      "main": [
+        [
+          { "node": "Loop Alunos", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Compilar Resumo": {
+      "main": [
+        [
+          { "node": "Enviar Email", "type": "main", "index": 0 }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": true
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

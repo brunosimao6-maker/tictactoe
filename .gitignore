@@ -11,3 +11,24 @@ desktop.ini
 
 # Logs
 *.log
+
+# Dependencies & build
+node_modules/
+.next/
+*.tsbuildinfo
+
+# Environment / secrets
+.env
+.env.local
+.env*.local
+
+# Claude worktrees
+.claude/worktrees/
+
+# Nested git repos (separate repo)
+revel-business/
+
+# Videos raw/processing (large files)
+videos/raw/
+videos/processing/
+videos/output/

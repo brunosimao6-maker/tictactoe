@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx create-next-app@latest revel-business --typescript --tailwind --eslint --app --no-src-dir --import-alias \"@/*\" --yes)",
+      "Bash(npm install:*)",
+      "Bash(gh auth:*)",
+      "Bash(gh repo:*)",
+      "Bash(npx tsc:*)",
+      "Bash(npm run:*)",
+      "Bash(cd:*)",
+      "Bash(bash \"C:/Users/bruno/.claude/plugins/cache/claude-plugins-official/superpowers/5.0.5/skills/brainstorming/scripts/start-server.sh\" --project-dir \"C:/Users/bruno/OneDrive/Ambiente de Trabalho/ClaudeCodeTest/revel-business\")",
+      "Bash(git:*)",
+      "Bash(npx next:*)",
+      "Bash(taskkill:*)",
+      "Bash(node -e \":*)"
+    ]
+  }
+}

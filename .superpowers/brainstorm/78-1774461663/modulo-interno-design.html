@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Revel Business — Design Módulos Internos</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0a0a0a; color: #fafafa; font-family: 'DM Sans', -apple-system, sans-serif; padding: 32px; }
+
+  :root {
+    --bg-deepest: #0a0a0a;
+    --bg-sidebar: #0f0f11;
+    --bg-main: #161619;
+    --bg-card: #1c1c20;
+    --bg-card-hover: #222227;
+    --border: rgba(255,255,255,0.06);
+    --border-hover: rgba(255,255,255,0.10);
+    --red: #C8323C;
+    --red-dim: rgba(200,50,60,0.4);
+    --red-glow: rgba(200,50,60,0.15);
+    --red-bg: rgba(200,50,60,0.08);
+    --text-primary: rgba(255,255,255,0.92);
+    --text-secondary: rgba(255,255,255,0.55);
+    --text-muted: rgba(255,255,255,0.30);
+  }
+
+  h1 { font-family: 'Anton', sans-serif; font-size: 28px; letter-spacing: 2px; color: var(--red); margin-bottom: 6px; }
+  .page-subtitle { font-size: 14px; color: var(--text-secondary); margin-bottom: 40px; }
+  .section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px; color: var(--red); margin-bottom: 16px; }
+  .section-desc { font-size: 13px; color: var(--text-secondary); margin-bottom: 24px; line-height: 1.5; }
+
+  .mockup-container {
+    display: flex; gap: 0; border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--border); background: var(--bg-deepest);
+    box-shadow: 0 0 120px rgba(200,50,60,0.02), 0 1px 3px rgba(0,0,0,0.5);
+    margin-bottom: 48px;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 220px; background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .sidebar-header {
+    padding: 18px 16px 14px; display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-brand { font-family: 'Anton', sans-serif; font-size: 17px; letter-spacing: 2.5px; color: var(--red); }
+  .sidebar-nav { padding: 12px 8px; }
+  .nav-group { margin-bottom: 6px; }
+  .nav-group-label {
+    font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px;
+    color: var(--text-muted); padding: 10px 10px 4px;
+  }
+  .nav-item {
+    padding: 7px 10px; border-radius: 6px; font-size: 12px;
+    color: var(--text-secondary); display: flex; align-items: center; gap: 8px;
+    margin-bottom: 1px; position: relative; cursor: default;
+  }
+  .nav-item.active {
+    background: var(--red-bg); color: var(--red); font-weight: 500;
+  }
+  .nav-item.active::before {
+    content: ''; position: absolute; left: 0; top: 5px; bottom: 5px; width: 2.5px;
+    background: var(--red); border-radius: 0 2px 2px 0;
+  }
+  .nav-icon { font-size: 12px; width: 18px; text-align: center; }
+
+  /* Main content */
+  .main { flex: 1; background: var(--bg-main); min-height: 500px; }
+  .main-header {
+    padding: 20px 28px 0;
+  }
+  .breadcrumb { font-size: 11px; color: var(--text-muted); margin-bottom: 10px; cursor: default; }
+  .breadcrumb span { color: var(--text-secondary); }
+  .module-title { font-size: 20px; font-weight: 600; color: var(--text-primary); margin-bottom: 16px; }
+
+  /* Tabs */
+  .tab-bar {
+    display: flex; gap: 0; border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+  }
+  .tab {
+    padding: 10px 18px; font-size: 12px; color: var(--text-muted);
+    border-bottom: 2px solid transparent; cursor: default;
+    transition: color 0.15s;
+  }
+  .tab.active { color: var(--red); border-bottom-color: var(--red); font-weight: 500; }
+
+  /* File list */
+  .file-list { padding: 16px 28px; }
+  .file-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px; background: var(--bg-card);
+    border-radius: 7px; margin-bottom: 2px;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+    cursor: default;
+  }
+  .file-row:hover { background: var(--bg-card-hover); border-color: var(--border-hover); }
+  .file-icon { font-size: 14px; width: 20px; text-align: center; }
+  .file-name { font-size: 13px; color: var(--text-primary); flex: 1; }
+  .file-badge {
+    font-size: 10px; color: var(--text-muted);
+    background: rgba(255,255,255,0.04); padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .file-arrow { font-size: 11px; color: var(--text-muted); }
+
+  /* Doc view */
+  .doc-view-header {
+    padding: 16px 28px; display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .doc-breadcrumb { font-size: 12px; color: var(--text-secondary); }
+  .doc-breadcrumb .muted { color: var(--text-muted); }
+  .open-external {
+    font-size: 11px; color: var(--red); background: var(--red-bg);
+    padding: 6px 14px; border-radius: 6px; border: 1px solid rgba(200,50,60,0.15);
+    cursor: default;
+  }
+  .doc-iframe-placeholder {
+    background: #1a1a1e; margin: 20px 28px; border-radius: 8px;
+    border: 1px solid var(--border); min-height: 380px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-muted); font-size: 13px;
+  }
+
+  /* Mobile mockup */
+  .mobile-frame {
+    width: 340px; margin: 0 auto; border-radius: 24px; overflow: hidden;
+    border: 1px solid var(--border); background: var(--bg-main);
+    box-shadow: 0 0 80px rgba(200,50,60,0.02), 0 2px 8px rgba(0,0,0,0.4);
+  }
+  .mobile-status-bar {
+    padding: 8px 20px; font-size: 10px; color: var(--text-muted);
+    display: flex; justify-content: space-between;
+    background: var(--bg-sidebar);
+  }
+  .mobile-content { min-height: 520px; }
+  .mobile-header {
+    padding: 14px 18px 0;
+  }
+  .mobile-breadcrumb { font-size: 11px; color: var(--text-muted); margin-bottom: 8px; }
+  .mobile-title { font-size: 18px; font-weight: 600; color: var(--text-primary); margin-bottom: 12px; }
+  .mobile-tabs {
+    display: flex; gap: 0; border-bottom: 1px solid var(--border);
+    padding: 0 18px; overflow-x: auto;
+  }
+  .mobile-tab {
+    padding: 8px 14px; font-size: 11px; color: var(--text-muted);
+    border-bottom: 2px solid transparent; white-space: nowrap;
+  }
+  .mobile-tab.active { color: var(--red); border-bottom-color: var(--red); font-weight: 500; }
+  .mobile-file-list { padding: 12px 18px; }
+  .mobile-file-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; background: var(--bg-card);
+    border-radius: 7px; margin-bottom: 2px;
+  }
+  .mobile-file-name { font-size: 12px; color: var(--text-primary); flex: 1; }
+  .mobile-file-badge { font-size: 9px; color: var(--text-muted); background: rgba(255,255,255,0.04); padding: 2px 6px; border-radius: 3px; }
+
+  .bottom-tabs {
+    display: flex; border-top: 1px solid var(--border);
+    background: var(--bg-sidebar); padding: 8px 0 12px;
+  }
+  .bottom-tab {
+    flex: 1; text-align: center; font-size: 9px; color: var(--text-muted);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .bottom-tab.active { color: var(--red); }
+  .bottom-tab-icon { font-size: 16px; }
+
+  .divider { border: none; border-top: 1px solid rgba(255,255,255,0.06); margin: 48px 0; }
+
+  .views-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+  @media (max-width: 900px) { .views-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<h1>DESIGN — MÓDULOS INTERNOS</h1>
+<p class="page-subtitle">Layout aprovado: Lista Compacta + Tabs por subpasta</p>
+
+<!-- ==================== SECÇÃO 1: DESKTOP MODULE VIEW ==================== -->
+<div class="section-label">1 / Desktop — Vista de módulo (lista de ficheiros)</div>
+<div class="section-desc">Exemplo: módulo "Vendas" com 3 tabs. Sidebar atualizada — sem Plano de Ação e Negócio (agora no Dashboard).</div>
+
+<div class="mockup-container">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div style="width: 24px; height: 24px; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+        <div style="width: 4px; height: 4px; background: #0f0f11; border-radius: 50%; box-shadow: 6px 0 0 #0f0f11, 3px -5px 0 #0f0f11;"></div>
+      </div>
+      <div class="sidebar-brand">REVEL</div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-group">
+        <div class="nav-item">
+          <span class="nav-icon">⊞</span> Dashboard
+        </div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">Funil</div>
+        <div class="nav-item">
+          <span class="nav-icon">🧲</span> Atração
+        </div>
+        <div class="nav-item active">
+          <span class="nav-icon">💰</span> Vendas
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">🔄</span> Retenção
+        </div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">Operacional</div>
+        <div class="nav-item">
+          <span class="nav-icon">📸</span> Instagram
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">⚙️</span> Processos
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">✏️</span> Exercícios
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">🤖</span> AI
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="main-header">
+      <div class="breadcrumb">← <span>Dashboard</span></div>
+      <div class="module-title">Vendas</div>
+    </div>
+    <div class="tab-bar">
+      <div class="tab active">Framework</div>
+      <div class="tab">Objeções</div>
+      <div class="tab">Sessão Comercial</div>
+    </div>
+    <div class="file-list">
+      <div class="file-row">
+        <span class="file-icon">📄</span>
+        <span class="file-name">Framework de Vendas</span>
+        <span class="file-badge">Doc</span>
+        <span class="file-arrow">→</span>
+      </div>
+      <div class="file-row">
+        <span class="file-icon">📄</span>
+        <span class="file-name">Script Sessão Discovery</span>
+        <span class="file-badge">Doc</span>
+        <span class="file-arrow">→</span>
+      </div>
+      <div class="file-row">
+        <span class="file-icon">📊</span>
+        <span class="file-name">Tracker de Leads</span>
+        <span class="file-badge">Sheet</span>
+        <span class="file-arrow">→</span>
+      </div>
+      <div class="file-row">
+        <span class="file-icon">📄</span>
+        <span class="file-name">Checklist Pré-Sessão</span>
+        <span class="file-badge">Doc</span>
+        <span class="file-arrow">→</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SECÇÃO 2: DESKTOP DOC VIEW ==================== -->
+<div class="section-label">2 / Desktop — Vista de documento (iframe)</div>
+<div class="section-desc">Quando o aluno clica num ficheiro, a lista é substituída pelo doc em iframe. Breadcrumb atualiza, botão "Abrir no Google Docs" no canto.</div>
+
+<div class="mockup-container">
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div style="width: 24px; height: 24px; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+        <div style="width: 4px; height: 4px; background: #0f0f11; border-radius: 50%; box-shadow: 6px 0 0 #0f0f11, 3px -5px 0 #0f0f11;"></div>
+      </div>
+      <div class="sidebar-brand">REVEL</div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-group">
+        <div class="nav-item">
+          <span class="nav-icon">⊞</span> Dashboard
+        </div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">Funil</div>
+        <div class="nav-item">
+          <span class="nav-icon">🧲</span> Atração
+        </div>
+        <div class="nav-item active">
+          <span class="nav-icon">💰</span> Vendas
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">🔄</span> Retenção
+        </div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">Operacional</div>
+        <div class="nav-item">
+          <span class="nav-icon">📸</span> Instagram
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">⚙️</span> Processos
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">✏️</span> Exercícios
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">🤖</span> AI
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="doc-view-header">
+      <div class="doc-breadcrumb">
+        ← <span class="muted">Vendas</span> / <span class="muted">Framework</span> / Framework de Vendas
+      </div>
+      <div class="open-external">Abrir no Google Docs ↗</div>
+    </div>
+    <div class="doc-iframe-placeholder">
+      <div style="text-align: center;">
+        <div style="font-size: 32px; margin-bottom: 12px; opacity: 0.3;">📄</div>
+        <div>Google Doc embed (iframe /preview)</div>
+        <div style="font-size: 11px; margin-top: 6px; color: rgba(255,255,255,0.2);">O documento aparece aqui — leitura direta, sem sair da app</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SECÇÃO 3: MOBILE VIEWS ==================== -->
+<div class="section-label">3 / Mobile — Lista + Documento</div>
+<div class="section-desc">À esquerda: vista de módulo com tabs e lista. À direita: vista de documento — bottom tabs escondem-se para maximizar leitura.</div>
+
+<div class="views-grid">
+  <!-- Mobile: Module list -->
+  <div>
+    <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 12px; text-align: center;">Lista de ficheiros (bottom tabs visíveis)</div>
+    <div class="mobile-frame">
+      <div class="mobile-status-bar">
+        <span>9:41</span>
+        <span>●●● WiFi 🔋</span>
+      </div>
+      <div class="mobile-content">
+        <div class="mobile-header">
+          <div class="mobile-breadcrumb">← Dashboard</div>
+          <div class="mobile-title">Vendas</div>
+        </div>
+        <div class="mobile-tabs">
+          <div class="mobile-tab active">Framework</div>
+          <div class="mobile-tab">Objeções</div>
+          <div class="mobile-tab">Sessão Comercial</div>
+        </div>
+        <div class="mobile-file-list">
+          <div class="mobile-file-row">
+            <span class="file-icon">📄</span>
+            <span class="mobile-file-name">Framework de Vendas</span>
+            <span class="mobile-file-badge">Doc</span>
+          </div>
+          <div class="mobile-file-row">
+            <span class="file-icon">📄</span>
+            <span class="mobile-file-name">Script Sessão Discovery</span>
+            <span class="mobile-file-badge">Doc</span>
+          </div>
+          <div class="mobile-file-row">
+            <span class="file-icon">📊</span>
+            <span class="mobile-file-name">Tracker de Leads</span>
+            <span class="mobile-file-badge">Sheet</span>
+          </div>
+          <div class="mobile-file-row">
+            <span class="file-icon">📄</span>
+            <span class="mobile-file-name">Checklist Pré-Sessão</span>
+            <span class="mobile-file-badge">Doc</span>
+          </div>
+        </div>
+      </div>
+      <div class="bottom-tabs">
+        <div class="bottom-tab active"><span class="bottom-tab-icon">⊞</span>Home</div>
+        <div class="bottom-tab"><span class="bottom-tab-icon">💰</span>Vendas</div>
+        <div class="bottom-tab"><span class="bottom-tab-icon">📸</span>Instagram</div>
+        <div class="bottom-tab"><span class="bottom-tab-icon">⚙️</span>Processos</div>
+        <div class="bottom-tab"><span class="bottom-tab-icon">⋯</span>Mais</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile: Doc view -->
+  <div>
+    <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 12px; text-align: center;">Vista de documento (bottom tabs escondidos)</div>
+    <div class="mobile-frame">
+      <div class="mobile-status-bar">
+        <span>9:41</span>
+        <span>●●● WiFi 🔋</span>
+      </div>
+      <div class="mobile-content" style="display: flex; flex-direction: column; min-height: 520px;">
+        <!-- Doc header -->
+        <div style="padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border);">
+          <div style="font-size: 12px; color: var(--text-secondary);">← <span style="color: var(--text-muted);">Vendas</span> / Framework de Vendas</div>
+          <div style="font-size: 10px; color: var(--red);">Abrir ↗</div>
+        </div>
+        <!-- Doc iframe area -->
+        <div style="flex: 1; background: #1a1a1e; margin: 12px; border-radius: 8px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;">
+          <div style="text-align: center; color: var(--text-muted); font-size: 12px;">
+            <div style="font-size: 28px; margin-bottom: 10px; opacity: 0.3;">📄</div>
+            <div>Google Doc embed</div>
+            <div style="font-size: 10px; margin-top: 4px; opacity: 0.5;">Área maximizada — sem bottom tabs</div>
+          </div>
+        </div>
+      </div>
+      <!-- No bottom tabs here - hidden -->
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ==================== RESUMO ==================== -->
+<div class="section-label">Resumo das decisões</div>
+<div style="background: var(--bg-card); border-radius: 10px; padding: 24px; border: 1px solid var(--border); max-width: 700px;">
+  <div style="display: grid; gap: 12px; font-size: 13px;">
+    <div style="display: flex; gap: 12px;">
+      <span style="color: var(--red); font-weight: 600; min-width: 140px;">Módulos</span>
+      <span style="color: var(--text-secondary);">8 módulos (Plano de Ação e Negócio movidos para Dashboard)</span>
+    </div>
+    <div style="display: flex; gap: 12px;">
+      <span style="color: var(--red); font-weight: 600; min-width: 140px;">Layout ficheiros</span>
+      <span style="color: var(--text-secondary);">Lista compacta (ícone + nome + badge + seta)</span>
+    </div>
+    <div style="display: flex; gap: 12px;">
+      <span style="color: var(--red); font-weight: 600; min-width: 140px;">Navegação</span>
+      <span style="color: var(--text-secondary);">Tabs por subpasta do Drive</span>
+    </div>
+    <div style="display: flex; gap: 12px;">
+      <span style="color: var(--red); font-weight: 600; min-width: 140px;">Abrir ficheiro</span>
+      <span style="color: var(--text-secondary);">Iframe inline + fallback "Abrir no Google Docs"</span>
+    </div>
+    <div style="display: flex; gap: 12px;">
+      <span style="color: var(--red); font-weight: 600; min-width: 140px;">Mobile</span>
+      <span style="color: var(--text-secondary);">Bottom tabs visíveis na lista, escondidos no doc</span>
+    </div>
+    <div style="display: flex; gap: 12px;">
+      <span style="color: var(--red); font-weight: 600; min-width: 140px;">Sidebar</span>
+      <span style="color: var(--text-secondary);">Dashboard + Funil (3) + Operacional (4)</span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Revel Business — Admin Panel Abordagens</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0a0a0a; color: #fafafa; font-family: 'DM Sans', -apple-system, sans-serif; padding: 32px; }
+
+  :root {
+    --bg-deepest: #0a0a0a;
+    --bg-sidebar: #0f0f11;
+    --bg-main: #161619;
+    --bg-card: #1c1c20;
+    --bg-card-hover: #222227;
+    --border: rgba(255,255,255,0.06);
+    --border-hover: rgba(255,255,255,0.10);
+    --red: #C8323C;
+    --red-bg: rgba(200,50,60,0.08);
+    --text-primary: rgba(255,255,255,0.92);
+    --text-secondary: rgba(255,255,255,0.55);
+    --text-muted: rgba(255,255,255,0.30);
+    --green: #34d399;
+    --green-bg: rgba(52,211,153,0.1);
+    --yellow: #fbbf24;
+    --yellow-bg: rgba(251,191,36,0.1);
+  }
+
+  h1 { font-family: 'Anton', sans-serif; font-size: 28px; letter-spacing: 2px; color: var(--red); margin-bottom: 6px; }
+  .page-subtitle { font-size: 14px; color: var(--text-secondary); margin-bottom: 40px; }
+  .section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px; color: var(--red); margin-bottom: 16px; }
+  .section-desc { font-size: 13px; color: var(--text-secondary); margin-bottom: 24px; line-height: 1.5; }
+  .recommendation { font-size: 13px; color: var(--text-secondary); text-align: center; margin-top: 32px; padding: 16px; background: var(--bg-card); border-radius: 10px; border: 1px solid var(--border); }
+  .recommendation strong { color: var(--red); }
+
+  .option-label {
+    display: inline-block; font-size: 11px; font-weight: 700; color: var(--bg-deepest);
+    background: var(--red); padding: 3px 10px; border-radius: 4px; margin-bottom: 12px;
+    letter-spacing: 1px;
+  }
+  .option-title { font-size: 18px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; }
+  .option-desc { font-size: 12px; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.5; }
+
+  .mockup-container {
+    border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--border); background: var(--bg-deepest);
+    box-shadow: 0 0 80px rgba(200,50,60,0.02), 0 1px 3px rgba(0,0,0,0.5);
+    margin-bottom: 16px; cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .mockup-container:hover { border-color: var(--border-hover); }
+  .mockup-container.selected { border-color: var(--red); box-shadow: 0 0 20px rgba(200,50,60,0.1); }
+
+  .option-block { margin-bottom: 48px; }
+
+  .pros-cons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .pros, .cons { font-size: 11px; color: var(--text-secondary); }
+  .pros h4 { color: var(--green); font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .cons h4 { color: var(--yellow); font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .pros li, .cons li { margin-bottom: 3px; margin-left: 14px; }
+
+  /* Shared mockup styles */
+  .mock-sidebar {
+    width: 200px; background: var(--bg-sidebar);
+    border-right: 1px solid var(--border); flex-shrink: 0; padding: 16px 8px;
+  }
+  .mock-sidebar-header {
+    padding: 4px 10px 14px; display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid var(--border); margin-bottom: 12px;
+  }
+  .mock-sidebar-brand { font-family: 'Anton', sans-serif; font-size: 15px; letter-spacing: 2px; color: var(--red); }
+  .mock-nav-item {
+    padding: 6px 10px; border-radius: 5px; font-size: 11px;
+    color: var(--text-secondary); display: flex; align-items: center; gap: 7px; margin-bottom: 1px;
+  }
+  .mock-nav-item.active { background: var(--red-bg); color: var(--red); font-weight: 500; }
+  .mock-nav-label {
+    font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.2px;
+    color: var(--text-muted); padding: 8px 10px 4px;
+  }
+  .mock-main { flex: 1; background: var(--bg-main); padding: 20px 24px; min-height: 420px; }
+
+  /* Status dots */
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .dot-green { background: var(--green); }
+  .dot-yellow { background: var(--yellow); }
+  .dot-red { background: #ef4444; }
+
+  /* Mini chart */
+  .mini-chart { display: flex; align-items: flex-end; gap: 2px; height: 24px; }
+  .mini-bar { width: 4px; border-radius: 1px; background: var(--red); opacity: 0.6; }
+</style>
+<script>
+function selectOption(el) {
+  document.querySelectorAll('.mockup-container').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  // Record event
+  const choice = el.dataset.choice;
+  const text = el.querySelector('.option-title')?.textContent || choice;
+  if (window.recordEvent) window.recordEvent(choice, text);
+}
+</script>
+</head>
+<body>
+
+<h1>PAINEL ADMIN — 3 ABORDAGENS</h1>
+<p class="page-subtitle">Como organizar a gestão dos teus alunos (individual + grupo)</p>
+
+<!-- ==================== OPÇÃO A: Dashboard Overview ==================== -->
+<div class="option-block">
+  <div class="option-label">OPÇÃO A</div>
+  <div class="option-title">Dashboard Overview + Lista</div>
+  <div class="option-desc">Página inicial do admin com métricas globais no topo (total alunos, ativos esta semana, média de logins) + lista de alunos agrupada abaixo. Clicas num aluno para ver o detalhe.</div>
+
+  <div class="mockup-container" data-choice="a" onclick="selectOption(this)">
+    <div style="display: flex;">
+      <div class="mock-sidebar">
+        <div class="mock-sidebar-header">
+          <div class="mock-sidebar-brand">REVEL</div>
+        </div>
+        <div class="mock-nav-label">Admin</div>
+        <div class="mock-nav-item active">📊 Overview</div>
+        <div class="mock-nav-item">👥 Alunos</div>
+        <div class="mock-nav-item">➕ Novo Aluno</div>
+        <div class="mock-nav-label">Ir para</div>
+        <div class="mock-nav-item">↩ Vista Aluno</div>
+      </div>
+      <div class="mock-main">
+        <!-- Stats bar -->
+        <div style="font-size: 16px; font-weight: 600; margin-bottom: 16px;">Overview</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 24px;">
+          <div style="background: var(--bg-card); border-radius: 8px; padding: 14px; border: 1px solid var(--border);">
+            <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">Total Alunos</div>
+            <div style="font-size: 24px; font-weight: 700; color: var(--text-primary); margin-top: 4px;">32</div>
+            <div style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">27 individual · 5 grupo</div>
+          </div>
+          <div style="background: var(--bg-card); border-radius: 8px; padding: 14px; border: 1px solid var(--border);">
+            <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">Ativos (7 dias)</div>
+            <div style="font-size: 24px; font-weight: 700; color: var(--green); margin-top: 4px;">28</div>
+            <div style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">87.5% da base</div>
+          </div>
+          <div style="background: var(--bg-card); border-radius: 8px; padding: 14px; border: 1px solid var(--border);">
+            <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">Média Logins/Semana</div>
+            <div style="font-size: 24px; font-weight: 700; color: var(--text-primary); margin-top: 4px;">4.2</div>
+            <div style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">↑ 12% vs semana anterior</div>
+          </div>
+        </div>
+        <!-- Student list grouped -->
+        <div style="font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">Mentoria Individual</div>
+        <div style="display: flex; flex-direction: column; gap: 2px; margin-bottom: 20px;">
+          <div style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--bg-card); border-radius: 6px;">
+            <div style="width: 28px; height: 28px; border-radius: 50%; background: #2a2a30; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--text-secondary);">MA</div>
+            <div style="flex: 1; font-size: 12px; color: var(--text-primary);">Miguel Almeida</div>
+            <span class="dot dot-green"></span>
+            <div style="font-size: 10px; color: var(--text-muted);">há 2h</div>
+            <div class="mini-chart">
+              <div class="mini-bar" style="height: 8px;"></div>
+              <div class="mini-bar" style="height: 14px;"></div>
+              <div class="mini-bar" style="height: 20px;"></div>
+              <div class="mini-bar" style="height: 12px;"></div>
+              <div class="mini-bar" style="height: 24px;"></div>
+              <div class="mini-bar" style="height: 18px;"></div>
+              <div class="mini-bar" style="height: 10px;"></div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--bg-card); border-radius: 6px;">
+            <div style="width: 28px; height: 28px; border-radius: 50%; background: #2a2a30; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--text-secondary);">SR</div>
+            <div style="flex: 1; font-size: 12px; color: var(--text-primary);">Sofia Ribeiro</div>
+            <span class="dot dot-green"></span>
+            <div style="font-size: 10px; color: var(--text-muted);">há 5h</div>
+            <div class="mini-chart">
+              <div class="mini-bar" style="height: 16px;"></div>
+              <div class="mini-bar" style="height: 20px;"></div>
+              <div class="mini-bar" style="height: 24px;"></div>
+              <div class="mini-bar" style="height: 22px;"></div>
+              <div class="mini-bar" style="height: 18px;"></div>
+              <div class="mini-bar" style="height: 24px;"></div>
+              <div class="mini-bar" style="height: 20px;"></div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--bg-card); border-radius: 6px;">
+            <div style="width: 28px; height: 28px; border-radius: 50%; background: #2a2a30; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--text-secondary);">PC</div>
+            <div style="flex: 1; font-size: 12px; color: var(--text-primary);">Pedro Costa</div>
+            <span class="dot dot-yellow"></span>
+            <div style="font-size: 10px; color: var(--text-muted);">há 3d</div>
+            <div class="mini-chart">
+              <div class="mini-bar" style="height: 18px;"></div>
+              <div class="mini-bar" style="height: 14px;"></div>
+              <div class="mini-bar" style="height: 8px;"></div>
+              <div class="mini-bar" style="height: 4px;"></div>
+              <div class="mini-bar" style="height: 6px;"></div>
+              <div class="mini-bar" style="height: 2px;"></div>
+              <div class="mini-bar" style="height: 4px;"></div>
+            </div>
+          </div>
+        </div>
+        <div style="font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">Turma 1 — Grupo</div>
+        <div style="display: flex; flex-direction: column; gap: 2px;">
+          <div style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--bg-card); border-radius: 6px;">
+            <div style="width: 28px; height: 28px; border-radius: 50%; background: #2a2a30; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--text-secondary);">AF</div>
+            <div style="flex: 1; font-size: 12px; color: var(--text-primary);">Ana Ferreira</div>
+            <span class="dot dot-green"></span>
+            <div style="font-size: 10px; color: var(--text-muted);">há 1h</div>
+            <div class="mini-chart">
+              <div class="mini-bar" style="height: 12px;"></div>
+              <div class="mini-bar" style="height: 18px;"></div>
+              <div class="mini-bar" style="height: 22px;"></div>
+              <div class="mini-bar" style="height: 20px;"></div>
+              <div class="mini-bar" style="height: 16px;"></div>
+              <div class="mini-bar" style="height: 24px;"></div>
+              <div class="mini-bar" style="height: 14px;"></div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--bg-card); border-radius: 6px;">
+            <div style="width: 28px; height: 28px; border-radius: 50%; background: #2a2a30; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--text-secondary);">RL</div>
+            <div style="flex: 1; font-size: 12px; color: var(--text-primary);">Ricardo Lopes</div>
+            <span class="dot dot-red"></span>
+            <div style="font-size: 10px; color: var(--text-muted);">há 8d</div>
+            <div class="mini-chart">
+              <div class="mini-bar" style="height: 14px;"></div>
+              <div class="mini-bar" style="height: 10px;"></div>
+              <div class="mini-bar" style="height: 6px;"></div>
+              <div class="mini-bar" style="height: 2px;"></div>
+              <div class="mini-bar" style="height: 0px;"></div>
+              <div class="mini-bar" style="height: 0px;"></div>
+              <div class="mini-bar" style="height: 0px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pros-cons">
+    <div class="pros"><h4>Pros</h4><ul><li>Visão global imediata</li><li>Identificas quem está inativo de relance</li><li>Mini-gráfico mostra tendência por aluno</li></ul></div>
+    <div class="cons"><h4>Cons</h4><ul><li>Mais complexo de implementar (métricas agregadas)</li><li>Overview pode ser redundante com poucos alunos</li></ul></div>
+  </div>
+</div>
+
+<!-- ==================== OPÇÃO B: Lista Direta ==================== -->
+<div class="option-block">
+  <div class="option-label">OPÇÃO B</div>
+  <div class="option-title">Lista Direta (Sem Overview)</div>
+  <div class="option-desc">Entras no admin e vês logo a lista de alunos agrupada. Sem métricas globais — o foco é na gestão rápida. Cada linha mostra o essencial + link para Drive.</div>
+
+  <div class="mockup-container" data-choice="b" onclick="selectOption(this)">
+    <div style="display: flex;">
+      <div class="mock-sidebar">
+        <div class="mock-sidebar-header">
+          <div class="mock-sidebar-brand">REVEL</div>
+        </div>
+        <div class="mock-nav-label">Admin</div>
+        <div class="mock-nav-item active">👥 Alunos</div>
+        <div class="mock-nav-item">➕ Novo Aluno</div>
+        <div class="mock-nav-label">Ir para</div>
+        <div class="mock-nav-item">↩ Vista Aluno</div>
+      </div>
+      <div class="mock-main">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+          <div style="font-size: 16px; font-weight: 600;">Alunos</div>
+          <div style="display: flex; gap: 8px;">
+            <div style="font-size: 11px; color: var(--text-muted); background: var(--bg-card); padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border);">🔍 Pesquisar...</div>
+            <div style="font-size: 11px; color: var(--red); background: var(--red-bg); padding: 6px 12px; border-radius: 6px; border: 1px solid rgba(200,50,60,0.15);">+ Novo Aluno</div>
+          </div>
+        </div>
+        <!-- Table header -->
+        <div style="display: grid; grid-template-columns: 1fr 100px 80px 80px 36px; gap: 8px; padding: 6px 12px; font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px;">
+          <div>Nome</div>
+          <div>Último Login</div>
+          <div>Logins/Mês</div>
+          <div>Estado</div>
+          <div>Drive</div>
+        </div>
+        <!-- Group header -->
+        <div style="font-size: 10px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; padding: 12px 12px 6px;">Mentoria Individual (27)</div>
+        <!-- Rows -->
+        <div style="display: flex; flex-direction: column; gap: 2px; margin-bottom: 16px;">
+          <div style="display: grid; grid-template-columns: 1fr 100px 80px 80px 36px; gap: 8px; align-items: center; padding: 9px 12px; background: var(--bg-card); border-radius: 6px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <div style="width: 26px; height: 26px; border-radius: 50%; background: #2a2a30; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--text-secondary);">MA</div>
+              <span style="font-size: 12px; color: var(--text-primary);">Miguel Almeida</span>
+            </div>
+            <div style="font-size: 11px; color: var(--text-secondary);">há 2h</div>
+            <div style="font-size: 11px; color: var(--text-primary);">18</div>
+            <div><span class="dot dot-green"></span> <span style="font-size: 10px; color: var(--green);">Ativo</span></div>
+            <div style="font-size: 12px; cursor: pointer;">📂</div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 100px 80px 80px 36px; gap: 8px; align-items: center; padding: 9px 12px; background: var(--bg-card); border-radius: 6px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <div style="width: 26px; height: 26px; border-radius: 50%; background: #2a2a30; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--text-secondary);">SR</div>
+              <span style="font-size: 12px; color: var(--text-primary);">Sofia Ribeiro</span>
+            </div>
+            <div style="font-size: 11px; color: var(--text-secondary);">há 5h</div>
+            <div style="font-size: 11px; color: var(--text-primary);">14</div>
+            <div><span class="dot dot-green"></span> <span style="font-size: 10px; color: var(--green);">Ativo</span></div>
+            <div style="font-size: 12px; cursor: pointer;">📂</div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 100px 80px 80px 36px; gap: 8px; align-items: center; padding: 9px 12px; background: var(--bg-card); border-radius: 6px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <div style="width: 26px; height: 26px; border-radius: 50%; background: #2a2a30; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--text-secondary);">PC</div>
+              <span style="font-size: 12px; color: var(--text-primary);">Pedro Costa</span>
+            </div>
+            <div style="font-size: 11px; color: var(--yellow);">há 3d</div>
+            <div style="font-size: 11px; color: var(--text-primary);">6</div>
+            <div><span class="dot dot-yellow"></span> <span style="font-size: 10px; color: var(--yellow);">Inativo</span></div>
+            <div style="font-size: 12px; cursor: pointer;">📂</div>
+          </div>
+        </div>
+        <!-- Group 2 -->
+        <div style="font-size: 10px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; padding: 4px 12px 6px;">Turma 1 — Grupo (5)</div>
+        <div style="display: flex; flex-direction: column; gap: 2px;">
+          <div style="display: grid; grid-template-columns: 1fr 100px 80px 80px 36px; gap: 8px; align-items: center; padding: 9px 12px; background: var(--bg-card); border-radius: 6px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <div style="width: 26px; height: 26px; border-radius: 50%; background: #2a2a30; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--text-secondary);">AF</div>
+              <span style="font-size: 12px; color: var(--text-primary);">Ana Ferreira</span>
+            </div>
+            <div style="font-size: 11px; color: var(--text-secondary);">há 1h</div>
+            <div style="font-size: 11px; color: var(--text-primary);">12</div>
+            <div><span class="dot dot-green"></span> <span style="font-size: 10px; color: var(--green);">Ativo</span></div>
+            <div style="font-size: 12px; cursor: pointer;">📂</div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 100px 80px 80px 36px; gap: 8px; align-items: center; padding: 9px 12px; background: var(--bg-card); border-radius: 6px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <div style="width: 26px; height: 26px; border-radius: 50%; background: #2a2a30; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--text-secondary);">RL</div>
+              <span style="font-size: 12px; color: var(--text-primary);">Ricardo Lopes</span>
+            </div>
+            <div style="font-size: 11px; color: #ef4444;">há 8d</div>
+            <div style="font-size: 11px; color: var(--text-primary);">2</div>
+            <div><span class="dot dot-red"></span> <span style="font-size: 10px; color: #ef4444;">Ausente</span></div>
+            <div style="font-size: 12px; cursor: pointer;">📂</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pros-cons">
+    <div class="pros"><h4>Pros</h4><ul><li>Direto ao ponto — zero cliques até à informação</li><li>Tabela com colunas claras</li><li>Mais simples de implementar</li></ul></div>
+    <div class="cons"><h4>Cons</h4><ul><li>Sem visão agregada — tens de "ler" a lista para ter noção global</li><li>Menos visual que a opção A</li></ul></div>
+  </div>
+</div>
+
+<!-- ==================== OPÇÃO C: Híbrido Compacto ==================== -->
+<div class="option-block">
+  <div class="option-label">OPÇÃO C</div>
+  <div class="option-title">Híbrido — Stats Compactos + Lista</div>
+  <div class="option-desc">O melhor dos dois: uma barra compacta de 3 métricas no topo (uma linha só, sem cards grandes) + lista de alunos agrupada com mini-gráfico inline. Não ocupa espaço desnecessário mas dá-te o contexto global.</div>
+
+  <div class="mockup-container" data-choice="c" onclick="selectOption(this)">
+    <div style="display: flex;">
+      <div class="mock-sidebar">
+        <div class="mock-sidebar-header">
+          <div class="mock-sidebar-brand">REVEL</div>
+        </div>
+        <div class="mock-nav-label">Admin</div>
+        <div class="mock-nav-item active">👥 Alunos</div>
+        <div class="mock-nav-item">➕ Novo Aluno</div>
+        <div class="mock-nav-label">Ir para</div>
+        <div class="mock-nav-item">↩ Vista Aluno</div>
+      </div>
+      <div class="mock-main">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+          <div style="font-size: 16px; font-weight: 600;">Alunos</div>
+          <div style="font-size: 11px; color: var(--red); background: var(--red-bg); padding: 6px 12px; border-radius: 6px; border: 1px solid rgba(200,50,60,0.15);">+ Novo Aluno</div>
+        </div>
+        <!-- Compact stats bar -->
+        <div style="display: flex; gap: 16px; padding: 10px 14px; background: var(--bg-card); border-radius: 8px; border: 1px solid var(--border); margin-bottom: 18px; font-size: 11px;">
+          <div style="color: var(--text-secondary);"><span style="font-weight: 700; color: var(--text-primary); font-size: 14px;">32</span> alunos</div>
+          <div style="width: 1px; background: var(--border);"></div>
+          <div style="color: var(--text-secondary);"><span style="font-weight: 700; color: var(--green); font-size: 14px;">28</span> ativos (7d)</div>
+          <div style="width: 1px; background: var(--border);"></div>
+          <div style="color: var(--text-secondary);"><span style="font-weight: 700; color: var(--text-primary); font-size: 14px;">4.2</span> logins/sem média</div>
+          <div style="flex: 1;"></div>
+          <div style="color: var(--text-muted); background: rgba(255,255,255,0.03); padding: 2px 10px; border-radius: 4px;">🔍 Pesquisar</div>
+        </div>
+        <!-- Table header -->
+        <div style="display: grid; grid-template-columns: 1fr 90px 70px 70px 60px 36px; gap: 6px; padding: 6px 12px; font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px;">
+          <div>Nome</div>
+          <div>Último Login</div>
+          <div>Logins</div>
+          <div>Atividade</div>
+          <div>Estado</div>
+          <div>Drive</div>
+        </div>
+        <!-- Group 1 -->
+        <div style="font-size: 10px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; padding: 10px 12px 6px;">Mentoria Individual (27)</div>
+        <div style="display: flex; flex-direction: column; gap: 2px; margin-bottom: 14px;">
+          <div style="display: grid; grid-template-columns: 1fr 90px 70px 70px 60px 36px; gap: 6px; align-items: center; padding: 8px 12px; background: var(--bg-card); border-radius: 6px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <div style="width: 26px; height: 26px; border-radius: 50%; background: #2a2a30; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--text-secondary);">MA</div>
+              <span style="font-size: 12px; color: var(--text-primary);">Miguel Almeida</span>
+            </div>
+            <div style="font-size: 11px; color: var(--text-secondary);">há 2h</div>
+            <div style="font-size: 11px; color: var(--text-primary);">18/mês</div>
+            <div class="mini-chart">
+              <div class="mini-bar" style="height: 8px;"></div>
+              <div class="mini-bar" style="height: 14px;"></div>
+              <div class="mini-bar" style="height: 20px;"></div>
+              <div class="mini-bar" style="height: 12px;"></div>
+              <div class="mini-bar" style="height: 24px;"></div>
+              <div class="mini-bar" style="height: 18px;"></div>
+              <div class="mini-bar" style="height: 10px;"></div>
+            </div>
+            <div><span class="dot dot-green"></span></div>
+            <div style="font-size: 12px; cursor: pointer;">📂</div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 90px 70px 70px 60px 36px; gap: 6px; align-items: center; padding: 8px 12px; background: var(--bg-card); border-radius: 6px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <div style="width: 26px; height: 26px; border-radius: 50%; background: #2a2a30; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--text-secondary);">SR</div>
+              <span style="font-size: 12px; color: var(--text-primary);">Sofia Ribeiro</span>
+            </div>
+            <div style="font-size: 11px; color: var(--text-secondary);">há 5h</div>
+            <div style="font-size: 11px; color: var(--text-primary);">14/mês</div>
+            <div class="mini-chart">
+              <div class="mini-bar" style="height: 16px;"></div>
+              <div class="mini-bar" style="height: 20px;"></div>
+              <div class="mini-bar" style="height: 24px;"></div>
+              <div class="mini-bar" style="height: 22px;"></div>
+              <div class="mini-bar" style="height: 18px;"></div>
+              <div class="mini-bar" style="height: 24px;"></div>
+              <div class="mini-bar" style="height: 20px;"></div>
+            </div>
+            <div><span class="dot dot-green"></span></div>
+            <div style="font-size: 12px; cursor: pointer;">📂</div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 90px 70px 70px 60px 36px; gap: 6px; align-items: center; padding: 8px 12px; background: var(--bg-card); border-radius: 6px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <div style="width: 26px; height: 26px; border-radius: 50%; background: #2a2a30; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--text-secondary);">PC</div>
+              <span style="font-size: 12px; color: var(--text-primary);">Pedro Costa</span>
+            </div>
+            <div style="font-size: 11px; color: var(--yellow);">há 3d</div>
+            <div style="font-size: 11px; color: var(--text-primary);">6/mês</div>
+            <div class="mini-chart">
+              <div class="mini-bar" style="height: 18px;"></div>
+              <div class="mini-bar" style="height: 14px;"></div>
+              <div class="mini-bar" style="height: 8px;"></div>
+              <div class="mini-bar" style="height: 4px;"></div>
+              <div class="mini-bar" style="height: 6px;"></div>
+              <div class="mini-bar" style="height: 2px;"></div>
+              <div class="mini-bar" style="height: 4px;"></div>
+            </div>
+            <div><span class="dot dot-yellow"></span></div>
+            <div style="font-size: 12px; cursor: pointer;">📂</div>
+          </div>
+        </div>
+        <!-- Group 2 -->
+        <div style="font-size: 10px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; padding: 4px 12px 6px;">Turma 1 — Grupo (5)</div>
+        <div style="display: flex; flex-direction: column; gap: 2px;">
+          <div style="display: grid; grid-template-columns: 1fr 90px 70px 70px 60px 36px; gap: 6px; align-items: center; padding: 8px 12px; background: var(--bg-card); border-radius: 6px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <div style="width: 26px; height: 26px; border-radius: 50%; background: #2a2a30; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--text-secondary);">AF</div>
+              <span style="font-size: 12px; color: var(--text-primary);">Ana Ferreira</span>
+            </div>
+            <div style="font-size: 11px; color: var(--text-secondary);">há 1h</div>
+            <div style="font-size: 11px; color: var(--text-primary);">12/mês</div>
+            <div class="mini-chart">
+              <div class="mini-bar" style="height: 12px;"></div>
+              <div class="mini-bar" style="height: 18px;"></div>
+              <div class="mini-bar" style="height: 22px;"></div>
+              <div class="mini-bar" style="height: 20px;"></div>
+              <div class="mini-bar" style="height: 16px;"></div>
+              <div class="mini-bar" style="height: 24px;"></div>
+              <div class="mini-bar" style="height: 14px;"></div>
+            </div>
+            <div><span class="dot dot-green"></span></div>
+            <div style="font-size: 12px; cursor: pointer;">📂</div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 90px 70px 70px 60px 36px; gap: 6px; align-items: center; padding: 8px 12px; background: var(--bg-card); border-radius: 6px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <div style="width: 26px; height: 26px; border-radius: 50%; background: #2a2a30; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--text-secondary);">RL</div>
+              <span style="font-size: 12px; color: var(--text-primary);">Ricardo Lopes</span>
+            </div>
+            <div style="font-size: 11px; color: #ef4444;">há 8d</div>
+            <div style="font-size: 11px; color: var(--text-primary);">2/mês</div>
+            <div class="mini-chart">
+              <div class="mini-bar" style="height: 14px;"></div>
+              <div class="mini-bar" style="height: 10px;"></div>
+              <div class="mini-bar" style="height: 6px;"></div>
+              <div class="mini-bar" style="height: 2px;"></div>
+              <div class="mini-bar" style="height: 0px;"></div>
+              <div class="mini-bar" style="height: 0px;"></div>
+              <div class="mini-bar" style="height: 0px;"></div>
+            </div>
+            <div><span class="dot dot-red"></span></div>
+            <div style="font-size: 12px; cursor: pointer;">📂</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pros-cons">
+    <div class="pros"><h4>Pros</h4><ul><li>Métricas globais sem ocupar espaço</li><li>Mini-gráfico inline mostra tendência</li><li>Tudo numa página só</li><li>Bom equilíbrio informação vs simplicidade</li></ul></div>
+    <div class="cons"><h4>Cons</h4><ul><li>Ligeiramente mais complexo que B</li></ul></div>
+  </div>
+</div>
+
+<div class="recommendation">
+  A minha recomendação: <strong>Opção C (Híbrido Compacto)</strong> — dá-te visão global sem desperdiçar espaço, o mini-gráfico por aluno torna os padrões de uso óbvios, e tudo fica numa página. Clica na opção que preferires.
+</div>
+
+</body>
+</html>

@@ -1,0 +1,180 @@
+<h2>Layout dos Módulos Internos — 3 Abordagens</h2>
+<p class="subtitle">Como organizar a vista de ficheiros dentro de cada módulo (ex: Vendas, Instagram, Processos)</p>
+
+<div class="cards">
+
+  <!-- OPÇÃO A -->
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding: 20px; background: #111114;">
+      <!-- Mockup A: Card Grid -->
+      <div style="font-family: 'DM Sans', sans-serif; color: #fafafa;">
+        <!-- Breadcrumb -->
+        <div style="font-size: 11px; color: rgba(255,255,255,0.4); margin-bottom: 12px;">
+          ← Vendas
+        </div>
+        <!-- Title -->
+        <div style="font-size: 18px; font-weight: 600; margin-bottom: 16px;">Vendas</div>
+        <!-- Tabs -->
+        <div style="display: flex; gap: 0; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 20px;">
+          <div style="padding: 8px 16px; font-size: 12px; color: #C8323C; border-bottom: 2px solid #C8323C; font-weight: 500;">Framework</div>
+          <div style="padding: 8px 16px; font-size: 12px; color: rgba(255,255,255,0.4);">Objeções</div>
+          <div style="padding: 8px 16px; font-size: 12px; color: rgba(255,255,255,0.4);">Sessão Comercial</div>
+        </div>
+        <!-- Card Grid -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div style="background: #1c1c20; border-radius: 8px; padding: 14px; border: 1px solid rgba(255,255,255,0.06);">
+            <div style="font-size: 20px; margin-bottom: 8px;">📄</div>
+            <div style="font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.9);">Framework de Vendas</div>
+            <div style="font-size: 10px; color: rgba(255,255,255,0.35); margin-top: 4px;">Google Doc</div>
+          </div>
+          <div style="background: #1c1c20; border-radius: 8px; padding: 14px; border: 1px solid rgba(255,255,255,0.06);">
+            <div style="font-size: 20px; margin-bottom: 8px;">📄</div>
+            <div style="font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.9);">Script Sessão Discovery</div>
+            <div style="font-size: 10px; color: rgba(255,255,255,0.35); margin-top: 4px;">Google Doc</div>
+          </div>
+          <div style="background: #1c1c20; border-radius: 8px; padding: 14px; border: 1px solid rgba(255,255,255,0.06);">
+            <div style="font-size: 20px; margin-bottom: 8px;">📊</div>
+            <div style="font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.9);">Tracker de Leads</div>
+            <div style="font-size: 10px; color: rgba(255,255,255,0.35); margin-top: 4px;">Google Sheet</div>
+          </div>
+          <div style="background: #1c1c20; border-radius: 8px; padding: 14px; border: 1px solid rgba(255,255,255,0.06);">
+            <div style="font-size: 20px; margin-bottom: 8px;">📄</div>
+            <div style="font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.9);">Respostas a Objeções</div>
+            <div style="font-size: 10px; color: rgba(255,255,255,0.35); margin-top: 4px;">Google Doc</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A — Card Grid</h3>
+      <p>Ficheiros como cards numa grelha 2 colunas. Cada card mostra ícone do tipo (Doc/Sheet/Slide), nome e tipo. Visual limpo, fácil de scanear. Em mobile passa a 1 coluna.</p>
+      <div class="pros-cons" style="margin-top: 12px;">
+        <div class="pros"><h4>Pros</h4><ul><li>Visual premium e moderno</li><li>Fácil de identificar ficheiros</li><li>Escala bem com poucos ou muitos ficheiros</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>Ocupa mais espaço vertical</li><li>Com muitos ficheiros, requer scroll</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPÇÃO B -->
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding: 20px; background: #111114;">
+      <!-- Mockup B: Compact List -->
+      <div style="font-family: 'DM Sans', sans-serif; color: #fafafa;">
+        <!-- Breadcrumb -->
+        <div style="font-size: 11px; color: rgba(255,255,255,0.4); margin-bottom: 12px;">
+          ← Vendas
+        </div>
+        <!-- Title -->
+        <div style="font-size: 18px; font-weight: 600; margin-bottom: 16px;">Vendas</div>
+        <!-- Tabs -->
+        <div style="display: flex; gap: 0; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 16px;">
+          <div style="padding: 8px 16px; font-size: 12px; color: #C8323C; border-bottom: 2px solid #C8323C; font-weight: 500;">Framework</div>
+          <div style="padding: 8px 16px; font-size: 12px; color: rgba(255,255,255,0.4);">Objeções</div>
+          <div style="padding: 8px 16px; font-size: 12px; color: rgba(255,255,255,0.4);">Sessão Comercial</div>
+        </div>
+        <!-- List rows -->
+        <div style="display: flex; flex-direction: column; gap: 1px;">
+          <div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: #1c1c20; border-radius: 6px;">
+            <span style="font-size: 14px;">📄</span>
+            <div style="flex: 1;">
+              <div style="font-size: 13px; color: rgba(255,255,255,0.9);">Framework de Vendas</div>
+            </div>
+            <div style="font-size: 10px; color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.05); padding: 2px 8px; border-radius: 4px;">Doc</div>
+            <div style="font-size: 11px; color: rgba(255,255,255,0.25);">→</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: #1c1c20; border-radius: 6px;">
+            <span style="font-size: 14px;">📄</span>
+            <div style="flex: 1;">
+              <div style="font-size: 13px; color: rgba(255,255,255,0.9);">Script Sessão Discovery</div>
+            </div>
+            <div style="font-size: 10px; color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.05); padding: 2px 8px; border-radius: 4px;">Doc</div>
+            <div style="font-size: 11px; color: rgba(255,255,255,0.25);">→</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: #1c1c20; border-radius: 6px;">
+            <span style="font-size: 14px;">📊</span>
+            <div style="flex: 1;">
+              <div style="font-size: 13px; color: rgba(255,255,255,0.9);">Tracker de Leads</div>
+            </div>
+            <div style="font-size: 10px; color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.05); padding: 2px 8px; border-radius: 4px;">Sheet</div>
+            <div style="font-size: 11px; color: rgba(255,255,255,0.25);">→</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: #1c1c20; border-radius: 6px;">
+            <span style="font-size: 14px;">📄</span>
+            <div style="flex: 1;">
+              <div style="font-size: 13px; color: rgba(255,255,255,0.9);">Respostas a Objeções</div>
+            </div>
+            <div style="font-size: 10px; color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.05); padding: 2px 8px; border-radius: 4px;">Doc</div>
+            <div style="font-size: 11px; color: rgba(255,255,255,0.25);">→</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B — Lista Compacta</h3>
+      <p>Ficheiros em lista vertical — uma linha por ficheiro com ícone, nome, badge de tipo e seta. Estilo Linear/Notion. Denso e eficiente, ideal para módulos com muitos ficheiros.</p>
+      <div class="pros-cons" style="margin-top: 12px;">
+        <div class="pros"><h4>Pros</h4><ul><li>Mais ficheiros visíveis sem scroll</li><li>Rápido de scanear</li><li>Consistente com o estilo Linear</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>Menos visual, mais "utilitário"</li><li>Ficheiros parecem todos iguais</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPÇÃO C -->
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding: 20px; background: #111114;">
+      <!-- Mockup C: Hybrid -->
+      <div style="font-family: 'DM Sans', sans-serif; color: #fafafa;">
+        <!-- Breadcrumb -->
+        <div style="font-size: 11px; color: rgba(255,255,255,0.4); margin-bottom: 12px;">
+          ← Vendas
+        </div>
+        <!-- Title -->
+        <div style="font-size: 18px; font-weight: 600; margin-bottom: 16px;">Vendas</div>
+        <!-- Tabs -->
+        <div style="display: flex; gap: 0; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 20px;">
+          <div style="padding: 8px 16px; font-size: 12px; color: #C8323C; border-bottom: 2px solid #C8323C; font-weight: 500;">Framework</div>
+          <div style="padding: 8px 16px; font-size: 12px; color: rgba(255,255,255,0.4);">Objeções</div>
+          <div style="padding: 8px 16px; font-size: 12px; color: rgba(255,255,255,0.4);">Sessão Comercial</div>
+        </div>
+        <!-- Featured card -->
+        <div style="background: #1c1c20; border-radius: 10px; padding: 16px; border: 1px solid rgba(200,50,60,0.15); margin-bottom: 14px;">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+            <span style="font-size: 16px;">📄</span>
+            <div style="font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.95);">Framework de Vendas</div>
+            <div style="margin-left: auto; font-size: 9px; color: #C8323C; background: rgba(200,50,60,0.1); padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px;">Principal</div>
+          </div>
+          <div style="font-size: 11px; color: rgba(255,255,255,0.4);">O documento central deste módulo</div>
+        </div>
+        <!-- Rest as list -->
+        <div style="display: flex; flex-direction: column; gap: 1px;">
+          <div style="display: flex; align-items: center; gap: 12px; padding: 9px 12px; background: #1c1c20; border-radius: 6px;">
+            <span style="font-size: 14px;">📄</span>
+            <div style="font-size: 12px; color: rgba(255,255,255,0.85); flex: 1;">Script Sessão Discovery</div>
+            <div style="font-size: 10px; color: rgba(255,255,255,0.25);">Doc →</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px; padding: 9px 12px; background: #1c1c20; border-radius: 6px;">
+            <span style="font-size: 14px;">📊</span>
+            <div style="font-size: 12px; color: rgba(255,255,255,0.85); flex: 1;">Tracker de Leads</div>
+            <div style="font-size: 10px; color: rgba(255,255,255,0.25);">Sheet →</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px; padding: 9px 12px; background: #1c1c20; border-radius: 6px;">
+            <span style="font-size: 14px;">📄</span>
+            <div style="font-size: 12px; color: rgba(255,255,255,0.85); flex: 1;">Respostas a Objeções</div>
+            <div style="font-size: 10px; color: rgba(255,255,255,0.25);">Doc →</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C — Híbrido (Destaque + Lista)</h3>
+      <p>O documento principal do módulo aparece em destaque (card maior com borda vermelha), os restantes ficam em lista compacta abaixo. Combina hierarquia visual com eficiência.</p>
+      <div class="pros-cons" style="margin-top: 12px;">
+        <div class="pros"><h4>Pros</h4><ul><li>Hierarquia clara — doc principal salta à vista</li><li>Lista compacta para o resto</li><li>Premium sem sacrificar densidade</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>Nem todos os módulos têm um doc "principal" óbvio</li><li>Requer definir qual é o destaque por módulo</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<p class="subtitle" style="margin-top: 24px; text-align: center;">A minha recomendação: <strong>B (Lista Compacta)</strong> — consistente com o estilo Linear, escala para qualquer número de ficheiros, e mantém a app utilitária e rápida.</p>

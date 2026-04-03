@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Revel Business — Dashboard v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@300;400;500;600;700&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #09090b; color: #fafafa; font-family: 'DM Sans', -apple-system, sans-serif; }
+
+  /* Revel Logo SVG */
+  .revel-logo {
+    width: 32px; height: 32px;
+  }
+  .revel-logo-large {
+    width: 40px; height: 40px;
+  }
+
+  /* ===== DESKTOP ===== */
+  .desktop-frame {
+    display: flex; min-height: 620px; border-radius: 12px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.06);
+    background: #09090b;
+    box-shadow: 0 0 80px rgba(200,50,60,0.03);
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 240px; background: #09090b; border-right: 1px solid rgba(255,255,255,0.06);
+    display: flex; flex-direction: column; flex-shrink: 0;
+  }
+  .sidebar-header {
+    padding: 20px 20px 16px; display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .sidebar-brand {
+    font-family: 'Anton', sans-serif; font-size: 20px; letter-spacing: 3px; color: #C8323C;
+  }
+  .sidebar-nav { padding: 12px 10px; flex: 1; }
+  .nav-section-label {
+    font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px;
+    color: rgba(255,255,255,0.25); padding: 16px 12px 6px; margin-top: 4px;
+  }
+  .nav-item {
+    padding: 9px 12px; border-radius: 8px; font-size: 13px; font-weight: 400;
+    color: rgba(255,255,255,0.45); cursor: pointer; display: flex; align-items: center; gap: 10px;
+    transition: all 0.15s ease; margin-bottom: 1px;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.7); }
+  .nav-item.active {
+    background: rgba(200,50,60,0.08); color: #C8323C; font-weight: 500;
+    box-shadow: inset 3px 0 0 #C8323C;
+  }
+  .nav-icon { font-size: 15px; width: 20px; text-align: center; opacity: 0.7; }
+  .nav-item.active .nav-icon { opacity: 1; }
+
+  .sidebar-footer {
+    padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.04);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: linear-gradient(135deg, #C8323C, #a8262f); display: flex;
+    align-items: center; justify-content: center; font-size: 11px; font-weight: 600;
+    box-shadow: 0 0 12px rgba(200,50,60,0.3);
+  }
+  .avatar-name { font-size: 12px; color: rgba(255,255,255,0.6); }
+
+  /* Main */
+  .main { flex: 1; padding: 36px 44px; background: linear-gradient(180deg, #0c0c0f 0%, #09090b 100%); overflow: auto; }
+
+  .greeting { margin-bottom: 36px; }
+  .greeting h1 {
+    font-size: 28px; font-weight: 600; letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.7) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .greeting p { font-size: 13px; color: rgba(255,255,255,0.3); margin-top: 4px; }
+
+  /* Section headers */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;
+  }
+  .section-title {
+    font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px;
+    color: rgba(255,255,255,0.3);
+  }
+  .section-meta { font-size: 11px; color: rgba(255,255,255,0.15); }
+
+  /* Action cards */
+  .actions { display: flex; flex-direction: column; gap: 6px; margin-bottom: 36px; }
+  .action-card {
+    background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 10px; padding: 16px 18px; display: flex; align-items: flex-start; gap: 14px;
+    transition: all 0.2s ease; cursor: pointer;
+  }
+  .action-card:hover {
+    background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.08);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+  }
+  .action-check {
+    width: 18px; height: 18px; border: 1.5px solid rgba(200,50,60,0.4);
+    border-radius: 5px; flex-shrink: 0; margin-top: 2px;
+    transition: all 0.2s ease;
+  }
+  .action-card:hover .action-check { border-color: #C8323C; box-shadow: 0 0 8px rgba(200,50,60,0.2); }
+  .action-text { font-size: 14px; color: rgba(255,255,255,0.85); line-height: 1.5; }
+  .action-link {
+    font-size: 11px; color: rgba(200,50,60,0.5); margin-top: 4px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .action-link span { font-size: 10px; }
+
+  /* Quick access */
+  .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 36px; }
+  .quick-card {
+    background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 10px; padding: 18px 20px; cursor: pointer;
+    transition: all 0.2s ease; position: relative; overflow: hidden;
+  }
+  .quick-card:hover {
+    background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.08);
+    transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+  }
+  .quick-card::after {
+    content: ''; position: absolute; top: 0; right: 0; width: 60px; height: 60px;
+    background: radial-gradient(circle at top right, rgba(200,50,60,0.06), transparent 70%);
+  }
+  .quick-card-icon { font-size: 20px; margin-bottom: 10px; }
+  .quick-card-title { font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.85); margin-bottom: 3px; }
+  .quick-card-desc { font-size: 11px; color: rgba(255,255,255,0.3); }
+
+  /* ===== MOBILE ===== */
+  .mobile-frame {
+    max-width: 390px; margin: 0 auto; min-height: 720px;
+    border-radius: 40px; overflow: hidden; border: 1px solid rgba(255,255,255,0.06);
+    background: #09090b; display: flex; flex-direction: column;
+    box-shadow: 0 0 80px rgba(200,50,60,0.03);
+  }
+
+  .mobile-statusbar {
+    padding: 14px 24px 0; display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.5);
+  }
+
+  .mobile-topbar {
+    padding: 16px 24px; display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .mobile-content { flex: 1; padding: 0 24px; overflow: auto; }
+  .mobile-content h1 {
+    font-size: 22px; font-weight: 600; letter-spacing: -0.3px;
+    background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.7) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .mobile-content .greeting p { font-size: 12px; }
+
+  .mobile-action {
+    background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 10px; padding: 14px; margin-bottom: 6px;
+  }
+  .mobile-action-text { font-size: 13px; color: rgba(255,255,255,0.85); margin-bottom: 3px; }
+  .mobile-action-link { font-size: 10px; color: rgba(200,50,60,0.4); }
+
+  .mobile-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 90px; }
+  .mobile-quick-card {
+    background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 10px; padding: 14px; position: relative; overflow: hidden;
+  }
+  .mobile-quick-card::after {
+    content: ''; position: absolute; top: 0; right: 0; width: 40px; height: 40px;
+    background: radial-gradient(circle at top right, rgba(200,50,60,0.06), transparent 70%);
+  }
+
+  /* Bottom tabs */
+  .bottom-tabs {
+    padding: 10px 0 28px; background: rgba(9,9,11,0.95);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(255,255,255,0.04);
+    display: flex; justify-content: space-around;
+  }
+  .tab { text-align: center; cursor: pointer; }
+  .tab-icon { font-size: 20px; margin-bottom: 3px; color: rgba(255,255,255,0.3); }
+  .tab-label { font-size: 9px; font-weight: 500; color: rgba(255,255,255,0.3); }
+  .tab.active .tab-icon { color: #C8323C; }
+  .tab.active .tab-label { color: #C8323C; }
+
+  /* Layout */
+  .mockup-wrapper { margin-bottom: 48px; }
+  .mockup-label {
+    font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px;
+    color: rgba(255,255,255,0.2); margin-bottom: 16px; text-align: center;
+  }
+
+  .page-title { text-align: center; margin: 40px 0 12px; }
+  .page-title h2 {
+    font-family: 'DM Sans', sans-serif; font-size: 22px; font-weight: 600; color: #fafafa;
+  }
+  .page-title p { font-size: 13px; color: rgba(255,255,255,0.35); margin-top: 4px; }
+  .divider { width: 40px; height: 2px; background: #C8323C; margin: 16px auto 40px; border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div class="page-title">
+  <h2>Dashboard do Aluno — v2</h2>
+  <p>Premium dark theme, Linear-inspired</p>
+</div>
+<div class="divider"></div>
+
+<!-- DESKTOP -->
+<div class="mockup-wrapper">
+  <div class="mockup-label">Desktop</div>
+  <div class="desktop-frame">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <svg class="revel-logo" viewBox="0 0 512 512" fill="none">
+          <circle cx="256" cy="100" r="28" fill="#C8323C"/>
+          <circle cx="120" cy="370" r="28" fill="#C8323C"/>
+          <circle cx="400" cy="340" r="28" fill="#C8323C"/>
+          <path d="M 228 108 C 160 30, 60 120, 100 345" stroke="#C8323C" stroke-width="18" stroke-linecap="round" fill="none"/>
+          <path d="M 148 365 C 200 450, 370 440, 395 360" stroke="#C8323C" stroke-width="18" stroke-linecap="round" fill="none"/>
+          <path d="M 415 315 C 450 200, 350 80, 280 96" stroke="#C8323C" stroke-width="18" stroke-linecap="round" fill="none"/>
+        </svg>
+        <span class="sidebar-brand">REVEL</span>
+      </div>
+
+      <div class="sidebar-nav">
+        <div class="nav-item active"><span class="nav-icon">&#9670;</span> Dashboard</div>
+        <div class="nav-item"><span class="nav-icon">&#9881;</span> Plano de Acao</div>
+
+        <div class="nav-section-label">Funil</div>
+        <div class="nav-item"><span class="nav-icon">&#9733;</span> Atracao</div>
+        <div class="nav-item"><span class="nav-icon">&#9889;</span> Vendas</div>
+        <div class="nav-item"><span class="nav-icon">&#9829;</span> Retencao</div>
+
+        <div class="nav-section-label">Operacional</div>
+        <div class="nav-item"><span class="nav-icon">&#9788;</span> Instagram</div>
+        <div class="nav-item"><span class="nav-icon">&#9638;</span> Processos</div>
+        <div class="nav-item"><span class="nav-icon">&#9998;</span> Exercicios</div>
+        <div class="nav-item"><span class="nav-icon">&#9048;</span> AI</div>
+        <div class="nav-item"><span class="nav-icon">&#9670;</span> Negocio</div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="avatar">BS</div>
+        <span class="avatar-name">Bruno Santos</span>
+      </div>
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+      <div class="greeting">
+        <h1>Ola, Bruno</h1>
+        <p>Mentoria Revel Business</p>
+      </div>
+
+      <div class="section-header">
+        <span class="section-title">Acoes Prioritarias da Semana</span>
+        <span class="section-meta">Sessao 18 Mar 2026</span>
+      </div>
+
+      <div class="actions">
+        <div class="action-card">
+          <div class="action-check"></div>
+          <div>
+            <div class="action-text">Definir nicho e cliente ideal com base no exercicio da Ferramenta 4%</div>
+            <div class="action-link"><span>&#8594;</span> Negocio &rsaquo; 1. Nicho e Cliente Ideal.gdoc</div>
+          </div>
+        </div>
+        <div class="action-card">
+          <div class="action-check"></div>
+          <div>
+            <div class="action-text">Criar 3 posts para Instagram com hooks validados</div>
+            <div class="action-link"><span>&#8594;</span> Instagram &rsaquo; Criacao de Conteudo.gdoc</div>
+          </div>
+        </div>
+        <div class="action-card">
+          <div class="action-check"></div>
+          <div>
+            <div class="action-text">Enviar 10 mensagens de prospeccao usando o playbook</div>
+            <div class="action-link"><span>&#8594;</span> Atracao &rsaquo; Playbook de Vendas pelo Chat.gdoc</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <span class="section-title">Acesso Rapido</span>
+      </div>
+
+      <div class="quick-grid">
+        <div class="quick-card">
+          <div class="quick-card-icon">&#128203;</div>
+          <div class="quick-card-title">Processo</div>
+          <div class="quick-card-desc">Resumos de todas as sessoes</div>
+        </div>
+        <div class="quick-card">
+          <div class="quick-card-icon">&#127908;</div>
+          <div class="quick-card-title">Ultimo Transcript</div>
+          <div class="quick-card-desc">Sessao 18 Mar 2026</div>
+        </div>
+        <div class="quick-card">
+          <div class="quick-card-icon">&#128196;</div>
+          <div class="quick-card-title">Plano de Acao</div>
+          <div class="quick-card-desc">15 seccoes estruturadas</div>
+        </div>
+        <div class="quick-card">
+          <div class="quick-card-icon">&#128161;</div>
+          <div class="quick-card-title">ICP</div>
+          <div class="quick-card-desc">7 frameworks do cliente ideal</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE -->
+<div class="mockup-wrapper">
+  <div class="mockup-label">Mobile</div>
+  <div class="mobile-frame">
+    <div class="mobile-statusbar">
+      <span>9:41</span>
+      <span>&#9679; &#9679; &#9679;</span>
+    </div>
+
+    <div class="mobile-topbar">
+      <svg class="revel-logo" viewBox="0 0 512 512" fill="none">
+        <circle cx="256" cy="100" r="28" fill="#C8323C"/>
+        <circle cx="120" cy="370" r="28" fill="#C8323C"/>
+        <circle cx="400" cy="340" r="28" fill="#C8323C"/>
+        <path d="M 228 108 C 160 30, 60 120, 100 345" stroke="#C8323C" stroke-width="18" stroke-linecap="round" fill="none"/>
+        <path d="M 148 365 C 200 450, 370 440, 395 360" stroke="#C8323C" stroke-width="18" stroke-linecap="round" fill="none"/>
+        <path d="M 415 315 C 450 200, 350 80, 280 96" stroke="#C8323C" stroke-width="18" stroke-linecap="round" fill="none"/>
+      </svg>
+      <div class="avatar" style="width: 28px; height: 28px; font-size: 10px;">BS</div>
+    </div>
+
+    <div class="mobile-content">
+      <div class="greeting" style="margin-bottom: 28px;">
+        <h1>Ola, Bruno</h1>
+        <p style="font-size: 12px; color: rgba(255,255,255,0.3); margin-top: 4px;">Mentoria Revel Business</p>
+      </div>
+
+      <div class="section-header" style="margin-bottom: 10px;">
+        <span class="section-title" style="font-size: 10px;">Acoes da Semana</span>
+        <span class="section-meta" style="font-size: 10px;">18 Mar</span>
+      </div>
+
+      <div style="margin-bottom: 24px;">
+        <div class="mobile-action">
+          <div class="mobile-action-text">Definir nicho e cliente ideal</div>
+          <div class="mobile-action-link">Negocio &rsaquo; Nicho e Cliente Ideal</div>
+        </div>
+        <div class="mobile-action">
+          <div class="mobile-action-text">Criar 3 posts para Instagram</div>
+          <div class="mobile-action-link">Instagram &rsaquo; Criacao de Conteudo</div>
+        </div>
+        <div class="mobile-action">
+          <div class="mobile-action-text">Enviar 10 msgs de prospeccao</div>
+          <div class="mobile-action-link">Atracao &rsaquo; Playbook Chat</div>
+        </div>
+      </div>
+
+      <div class="section-header" style="margin-bottom: 10px;">
+        <span class="section-title" style="font-size: 10px;">Acesso Rapido</span>
+      </div>
+
+      <div class="mobile-quick">
+        <div class="mobile-quick-card">
+          <div style="font-size: 18px; margin-bottom: 8px;">&#128203;</div>
+          <div style="font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.85);">Processo</div>
+          <div style="font-size: 10px; color: rgba(255,255,255,0.3); margin-top: 2px;">Sessoes</div>
+        </div>
+        <div class="mobile-quick-card">
+          <div style="font-size: 18px; margin-bottom: 8px;">&#127908;</div>
+          <div style="font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.85);">Transcript</div>
+          <div style="font-size: 10px; color: rgba(255,255,255,0.3); margin-top: 2px;">18 Mar</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-tabs">
+      <div class="tab active">
+        <div class="tab-icon">&#9670;</div>
+        <div class="tab-label">Home</div>
+      </div>
+      <div class="tab">
+        <div class="tab-icon">&#128203;</div>
+        <div class="tab-label">Plano</div>
+      </div>
+      <div class="tab">
+        <div class="tab-icon">&#9889;</div>
+        <div class="tab-label">Vendas</div>
+      </div>
+      <div class="tab">
+        <div class="tab-icon">&#9788;</div>
+        <div class="tab-label">Instagram</div>
+      </div>
+      <div class="tab">
+        <div class="tab-icon">&#8943;</div>
+        <div class="tab-label">Mais</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

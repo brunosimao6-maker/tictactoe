@@ -1,0 +1,108 @@
+<h2>Arquitectura — App Revel Business</h2>
+<p class="subtitle">Drive-First PWA com design Linear-inspired</p>
+
+<div class="section">
+  <h3>Stack Tecnológico</h3>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+    <div style="background: rgba(255,255,255,0.05); border-radius: 8px; padding: 16px;">
+      <div class="label">Frontend</div>
+      <p style="margin: 4px 0;"><strong>Next.js 16</strong> — App Router (já existe)</p>
+      <p style="margin: 4px 0;"><strong>Tailwind CSS 4</strong> — styling (já existe)</p>
+      <p style="margin: 4px 0;"><strong>PWA</strong> — manifest + service worker</p>
+      <p style="margin: 4px 0;"><strong>Framer Motion</strong> — animações subtis</p>
+    </div>
+    <div style="background: rgba(255,255,255,0.05); border-radius: 8px; padding: 16px;">
+      <div class="label">Backend</div>
+      <p style="margin: 4px 0;"><strong>Supabase</strong> — auth + profiles + metadata (já existe)</p>
+      <p style="margin: 4px 0;"><strong>Google Drive API</strong> — leitura de ficheiros e pastas</p>
+      <p style="margin: 4px 0;"><strong>Google Docs API</strong> — conteúdo inline dos docs</p>
+      <p style="margin: 4px 0;"><strong>Stripe API</strong> — datas de subscrição</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Fluxo de Dados</h3>
+  <div style="background: rgba(255,255,255,0.05); border-radius: 8px; padding: 20px; font-family: monospace; font-size: 13px; line-height: 2;">
+    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+      <span style="background: #C8323C; padding: 4px 10px; border-radius: 4px;">Aluno abre app</span>
+      <span style="opacity: 0.5;">→</span>
+      <span style="background: #0f3460; padding: 4px 10px; border-radius: 4px;">Supabase Auth</span>
+      <span style="opacity: 0.5;">→</span>
+      <span style="background: #0f3460; padding: 4px 10px; border-radius: 4px;">Profile (drive_folder_id)</span>
+      <span style="opacity: 0.5;">→</span>
+      <span style="background: #1a6b3c; padding: 4px 10px; border-radius: 4px;">Google Drive API</span>
+      <span style="opacity: 0.5;">→</span>
+      <span style="background: #C8323C; padding: 4px 10px; border-radius: 4px;">Módulos da app</span>
+    </div>
+    <div style="margin-top: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+      <span style="background: #0f3460; padding: 4px 10px; border-radius: 4px;">Dashboard</span>
+      <span style="opacity: 0.5;">←</span>
+      <span style="background: #6b5b1a; padding: 4px 10px; border-radius: 4px;">Stripe API (datas)</span>
+      <span style="opacity: 0.5;">+</span>
+      <span style="background: #1a6b3c; padding: 4px 10px; border-radius: 4px;">Processo.gdoc (ações)</span>
+      <span style="opacity: 0.5;">+</span>
+      <span style="background: #1a6b3c; padding: 4px 10px; border-radius: 4px;">Meet Recordings (transcript)</span>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Módulos da App (mapeados ao Drive)</h3>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+    <div style="background: rgba(200,50,60,0.1); border: 1px solid rgba(200,50,60,0.3); border-radius: 8px; padding: 14px;">
+      <strong style="color: #C8323C;">Dashboard</strong>
+      <p style="font-size: 13px; opacity: 0.7; margin: 4px 0 0;">Nome, data início/renovação (Stripe), ações prioritárias da semana (Processo.gdoc), transcript última sessão, link do Processo</p>
+    </div>
+    <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 14px;">
+      <strong>Plano de Ação</strong>
+      <p style="font-size: 13px; opacity: 0.7; margin: 4px 0 0;">Plano de Ação - Nome.gdoc</p>
+    </div>
+    <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 14px;">
+      <strong>Atração e Nutrição</strong>
+      <p style="font-size: 13px; opacity: 0.7; margin: 4px 0 0;">Pasta 1. → Lead Magnets, Prospecção, Qualificação</p>
+    </div>
+    <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 14px;">
+      <strong>Vendas</strong>
+      <p style="font-size: 13px; opacity: 0.7; margin: 4px 0 0;">Pasta 2. → Framework, Objeções, Sessão Comercial</p>
+    </div>
+    <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 14px;">
+      <strong>Retenção</strong>
+      <p style="font-size: 13px; opacity: 0.7; margin: 4px 0 0;">Pasta 3. → Casos de Estudo, Testemunhos, NPS</p>
+    </div>
+    <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 14px;">
+      <strong>Instagram</strong>
+      <p style="font-size: 13px; opacity: 0.7; margin: 4px 0 0;">BIO, Conteúdo, Hooks, Posts Afixados, Estudos de Caso</p>
+    </div>
+    <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 14px;">
+      <strong>Processos</strong>
+      <p style="font-size: 13px; opacity: 0.7; margin: 4px 0 0;">ICP, Contrato, Onboarding, Fichas Produto, SOPs, UTMs</p>
+    </div>
+    <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 14px;">
+      <strong>Exercícios</strong>
+      <p style="font-size: 13px; opacity: 0.7; margin: 4px 0 0;">Identidade (Conhecimento, Golden Circle, Crenças, Valores) + Negócio</p>
+    </div>
+    <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 14px;">
+      <strong>AI</strong>
+      <p style="font-size: 13px; opacity: 0.7; margin: 4px 0 0;">GPT's e Prompts</p>
+    </div>
+    <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 14px;">
+      <strong>Negócio</strong>
+      <p style="font-size: 13px; opacity: 0.7; margin: 4px 0 0;">Negócio 2026.gsheet + Funil Ecossistema + Ideias Novas</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Navegação</h3>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+    <div style="background: rgba(255,255,255,0.05); border-radius: 8px; padding: 16px;">
+      <div class="label">Desktop</div>
+      <p>Sidebar fixa à esquerda (estilo Linear) — logo Revel no topo, módulos como items de navegação, perfil/logout no fundo</p>
+    </div>
+    <div style="background: rgba(255,255,255,0.05); border-radius: 8px; padding: 16px;">
+      <div class="label">Mobile</div>
+      <p>Bottom tab bar com 4-5 tabs principais + menu "Mais" para os restantes módulos. Sidebar escondida, acessível via hamburger.</p>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,86 @@
+<h2>3 Abordagens para a App Revel Business</h2>
+<p class="subtitle">Escolhe a que melhor se alinha com o que queres. Clica para seleccionar.</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Drive-First (Recomendada)</h3>
+      <p><strong>Google Drive API como fonte de verdade.</strong> A app lê directamente das pastas do aluno no Drive e organiza tudo nos módulos. Os Google Docs abrem inline ou em nova tab. Transcripts são puxados da pasta Meet Recordings.</p>
+      <div class="pros-cons">
+        <div class="pros">
+          <h4>Pros</h4>
+          <ul>
+            <li>Zero migração — tudo continua no Drive</li>
+            <li>Editas no Drive, a app actualiza automaticamente</li>
+            <li>Simples de construir e manter</li>
+            <li>Perfeito para 25-30 alunos</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <h4>Cons</h4>
+          <ul>
+            <li>Depende da API do Google (OAuth setup)</li>
+            <li>Sem funcionalidade offline</li>
+            <li>Pesquisa dentro de docs limitada</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Híbrida (Drive + Supabase)</h3>
+      <p><strong>Dados estruturados no Supabase, documentos no Drive.</strong> Ações semanais, datas, progresso vivem na base de dados. Documentos e transcripts continuam no Drive. Melhor performance e possibilidade de funcionalidades como notificações e progresso.</p>
+      <div class="pros-cons">
+        <div class="pros">
+          <h4>Pros</h4>
+          <ul>
+            <li>Dados rápidos (Supabase) + docs pesados (Drive)</li>
+            <li>Possibilita notificações e tracking de progresso</li>
+            <li>Mais flexível para funcionalidades futuras</li>
+            <li>Funciona parcialmente offline</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <h4>Cons</h4>
+          <ul>
+            <li>Mais complexo — duas fontes de dados</li>
+            <li>Precisa de sincronização entre Drive e Supabase</li>
+            <li>Mais trabalho inicial de setup</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>All-in-One (Tudo no Supabase)</h3>
+      <p><strong>Migrar tudo para a app.</strong> Documentos ficam no Supabase Storage, conteúdo estruturado na base de dados. O Drive deixa de ser necessário para os alunos. App totalmente independente.</p>
+      <div class="pros-cons">
+        <div class="pros">
+          <h4>Pros</h4>
+          <ul>
+            <li>Experiência mais integrada e rápida</li>
+            <li>Offline completo possível</li>
+            <li>Sem dependências externas</li>
+            <li>Editor de docs dentro da app</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <h4>Cons</h4>
+          <ul>
+            <li>Migração pesada de todos os docs</li>
+            <li>Precisas de mudar o teu workflow (deixar de usar Drive)</li>
+            <li>Muito mais complexo e caro de manter</li>
+            <li>Overkill para o volume actual</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
